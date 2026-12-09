@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>설비점검 기록</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="./config.js" defer></script>
+<script src="./qrcode.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">✓</span>설비점검 기록</a>
+    <span class="top-label">현장 점검 시스템</span>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro">
+    <div class="hero-copy">
+      <span class="eyebrow"><span></span> 설비 관리</span>
+      <h1>설비점검 기록</h1>
+      <p>설비별 기준을 확인하고 현장 점검 결과를 기록하세요.</p>
+    </div>
+    <svg class="hero-icon" viewBox="0 0 180 120" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="2"><path d="M99 18h25a8 8 0 0 1 8 8v75a8 8 0 0 1-8 8H69a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8h24"/><rect x="79" y="11" width="35" height="15" rx="5"/><path d="m77 45 5 5 8-8m-13 21 5 5 8-8m-13 21 5 5 8-8m10-31h17m-17 18h17m-17 18h17M47 40H31m9-8v16m103 34h15m-7-8v16"/><circle cx="147" cy="37" r="3"/><circle cx="48" cy="86" r="3"/></g>
+    </svg>
+  </section>
+  <section class="panel access" id="access">
+    <div class="section-title"><div><h2>점검표 열기</h2><p>현장 관리자에게 받은 접근 키를 입력하세요.</p></div></div>
+    <form id="access-form">
+      <label for="access-key">접근 키</label>
+      <div class="inline"><input id="access-key" type="password" autocomplete="current-password" required maxlength="160" placeholder="접근 키 입력"><button type="submit" class="primary">점검표 열기</button></div>
+    </form>
+    <p class="feedback" id="access-status" role="status"></p>
+    <p class="hint" id="preview" hidden><a href="?demo=1">미리보기 열기</a></p>
+  </section>
+  <section id="workspace" hidden>
+    <div class="toolbar">
+      <div class="tabs" aria-label="기능 선택">
+        <button id="show-form" class="tab" type="button" aria-pressed="true">점검 등록</button>
+        <button id="show-history" class="tab" type="button" aria-pressed="false">점검 이력</button>
+      </div>
+      <button id="logout" class="quiet" type="button">접근 종료</button>
+    </div>
+    <div class="work-grid">
+      <aside class="panel selector">
+        <div class="section-title"><div><h2>설비 선택</h2><p>QR로 접속하면 해당 설비가 선택됩니다.</p></div></div>
+        <label for="equipment">설비</label>
+        <select id="equipment"></select>
+        <div id="equipment-details"></div>
+        <button type="button" class="outline" id="copy-link" hidden>설비 QR용 링크 복사</button>
+        <button type="button" class="outline qr-button" id="show-qr" hidden>설비 QR 보기</button>
+        <p class="feedback" id="link-status" role="status"></p>
+      </aside>
+      <section class="panel main-panel" id="check-panel">
+        <div class="section-title"><div><h2>점검표</h2><p>항목별 기준을 확인하고 판정해 주세요.</p></div><span id="progress" class="pill"></span></div>
+        <p id="no-items" class="notice" hidden>등록된 점검 기준이 없습니다. 관리자가 기준을 등록하면 점검 결과를 입력할 수 있습니다.</p>
+        <form id="inspection" hidden>
+          <div class="fields">
+            <label>점검일<input id="day" type="date" required></label>
+            <label>점검자<input id="inspector" maxlength="40" required placeholder="이름 입력" autocomplete="name"></label>
+          </div>
+          <div id="checks"></div>
+          <label>이상 내용 및 조치 <span class="optional" id="note-rule">선택</span><textarea id="note" rows="3" maxlength="1000" placeholder="이상 상태나 현장에서 한 조치를 기록하세요."></textarea></label>
+          <div class="action"><button id="save" class="primary" type="submit">점검 기록 저장</button><p class="feedback" id="save-status" role="status" tabindex="-1"></p></div>
+        </form>
+      </section>
+      <section class="panel main-panel" id="history-panel" hidden>
+        <div class="section-title"><div><h2>점검 이력</h2><p id="history-desc">선택한 설비의 최근 기록을 표시합니다.</p></div><button id="refresh" class="outline" type="button">새로고침</button></div>
+        <label class="history-filter"><input id="history-all" type="checkbox"> 전체 설비 보기</label>
+        <p class="feedback" id="history-status" role="status"></p>
+        <div id="records"></div>
+      </section>
+    </div>
+  </section>
+</main>
+<dialog id="qr-dialog" aria-labelledby="qr-title">
+  <div class="section-title"><div><h2 id="qr-title">설비 QR</h2><p id="qr-name"></p></div>
+    <form method="dialog"><button class="outline" type="submit">닫기</button></form>
+  </div>
+  <canvas id="qr-image" role="img" aria-label="선택한 설비 링크의 QR 코드"></canvas>
+  <a id="qr-download" class="outline qr-download" download>QR 이미지 저장</a>
+</dialog>
+</body>
+</html>
